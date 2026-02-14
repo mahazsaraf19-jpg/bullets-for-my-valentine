@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💖</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --accent:#ff2f6d;
+  --bg1:#ffd6e7;
+  --bg2:#ffeef6;
+  --card:#ffffffdd;
+  --text:#222;
+}
+
+body.dark{
+  --bg1:#000814;
+  --bg2:#001d3d;
+  --card:#0f172add;
+  --text:#f1f5f9;
+  --accent:#ff4f8b;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  font-family:"Poppins",sans-serif;
+  overflow:hidden;
+  transition:.5s;
+  color:var(--text);
+}
+
+/* LOCK SCREEN */
+.lock{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(160deg,#111,#333);
+  color:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+}
+
+.unlock{
+  margin-top:20px;
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  background:var(--accent);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* PHONE */
+.phone{
+  width:360px;
+  height:720px;
+  border-radius:40px;
+  padding:24px;
+  background:var(--card);
+  backdrop-filter:blur(20px);
+  box-shadow:0 40px 90px rgba(0,0,0,.4);
+  position:relative;
+  overflow:hidden;
+}
+
+.topbar{
+  position:absolute;
+  top:15px;
+  left:20px;
+  right:20px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.icon-btn{
+  background:none;
+  border:none;
+  font-size:20px;
+  cursor:pointer;
+  color:var(--text);
+}
+
+/* TYPEWRITER */
+.typewriter{
+  margin-top:100px;
+  font-size:22px;
+  text-align:center;
+  min-height:100px;
+  white-space:pre-line;
+}
+
+.zone{
+  position:relative;
+  height:160px;
+  margin-top:50px;
+}
+
+button{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  padding:14px 24px;
+  border-radius:999px;
+  border:none;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+
+#yes{
+  left:15%;
+  background:var(--accent);
+  color:white;
+}
+
+#no{
+  left:60%;
+  background:#e5e7eb;
+}
+
+.result{
+  display:none;
+  text-align:center;
+  margin-top:120px;
+}
+
+.ring{
+  font-size:60px;
+  animation:ringPop .8s ease forwards;
+}
+
+@keyframes ringPop{
+  0%{transform:scale(0);opacity:0}
+  60%{transform:scale(1.3);opacity:1}
+  100%{transform:scale(1)}
+}
+
+/* STARS */
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  border-radius:50%;
+  opacity:.7;
+}
+
+.shooting{
+  position:absolute;
+  width:2px;
+  height:80px;
+  background:linear-gradient(white,transparent);
+  transform:rotate(45deg);
+  animation:shoot 1s linear;
+}
+
+@keyframes shoot{
+  from{transform:translate(0,0) rotate(45deg);opacity:1}
+  to{transform:translate(200px,200px) rotate(45deg);opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<div class="lock" id="lockScreen">
+  <h2>🔒 Locked</h2>
+  <p>Only for Upoma 💖</p>
+  <button class="unlock" onclick="unlock()">Unlock</button>
+</div>
+
+<div class="phone">
+
+  <div class="topbar">
+    <button class="icon-btn" onclick="toggleMusic()">🎵</button>
+    <button class="icon-btn" onclick="toggleMode()">🌙</button>
+  </div>
+
+  <div class="typewriter" id="text"></div>
+
+  <div class="zone" id="zone">
+    <button id="yes">Yes 💕</button>
+    <button id="no">No 🙈</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="ring">💍</div>
+    <h2>You are my forever. ♾️</h2>
+    <p>I choose you. In every lifetime.</p>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+</div>
+
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8e1d0cbad3.mp3?filename=romantic-background-11262.mp3">
+</audio>
+
+<script>
+const textEl=document.getElementById("text");
+const proposal=`Upoma 💖
+
+Will you be my girlfriend?
+
+And be my last love...
+Forever?`;
+
+let i=0;
+function typeWriter(){
+  if(i<proposal.length){
+    textEl.innerHTML+=proposal.charAt(i);
+    i++;
+    setTimeout(typeWriter,40);
+  }
+}
+typeWriter();
+
+/* LOCK */
+function unlock(){
+  document.getElementById("lockScreen").style.display="none";
+}
+
+/* MUSIC */
+const music=document.getElementById("bgMusic");
+let playing=false;
+function toggleMusic(){
+  if(!playing){music.play()}else{music.pause()}
+  playing=!playing;
+}
+
+/* MODE + STARS */
+function toggleMode(){
+  document.body.classList.toggle("dark");
+  if(document.body.classList.contains("dark")){
+    createStars();
+  }
+}
+
+function createStars(){
+  for(let i=0;i<80;i++){
+    const s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*360+"px";
+    s.style.top=Math.random()*720+"px";
+    document.querySelector(".phone").appendChild(s);
+  }
+}
+
+/* Shooting stars */
+setInterval(()=>{
+  if(document.body.classList.contains("dark")){
+    const shoot=document.createElement("div");
+    shoot.className="shooting";
+    shoot.style.left=Math.random()*200+"px";
+    shoot.style.top=Math.random()*200+"px";
+    document.querySelector(".phone").appendChild(shoot);
+    setTimeout(()=>shoot.remove(),1000);
+  }
+},3000);
+
+/* Buttons */
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const zone=document.getElementById("zone");
+const result=document.getElementById("result");
+const confettiFx=confetti.create(document.getElementById("confettiCanvas"),{resize:true});
+
+zone.addEventListener("pointermove",()=>{
+  no.style.left=Math.random()*200+"px";
+  no.style.top=Math.random()*120+"px";
+});
+
+yes.onclick=()=>{
+  zone.style.display="none";
+  result.style.display="block";
+  confettiFx({particleCount:350,spread:170});
+};
+</script>
+
+</body>
+</html>
